@@ -15,8 +15,7 @@
                  thread_priority:=50
                  cpu_affinity:=''">
     
-    <xacro:property name="arm_prefix_modified" value="${'' if arm_prefix == '' else arm_prefix + '_'}" />
-    <ros2_control name="${arm_prefix_modified}FrankaHardwareInterface" type="system" is_async="${is_async}" rw_rate="1000">
+    <ros2_control name="${arm_prefix}FrankaHardwareInterface" type="system" is_async="${is_async}" rw_rate="1000">
         <xacro:if value="${is_async}">
             <properties>
                 <async scheduling_policy="${scheduling_policy}" print_warnings="true" thread_priority="${thread_priority}" affinity="${cpu_affinity}"/>
@@ -25,7 +24,7 @@
         <hardware>
           <param name="version">1.1.0</param>
           <param name="robot_type">${robot_type}</param>
-          <param name="prefix">${arm_prefix_modified}</param>
+          <param name="prefix">${arm_prefix}</param>
           <!--- Mock Hardware -->
           <xacro:if value="${ros2_control_hardware_type == 'mock' and gazebo == 0}">
             <plugin>mock_components/GenericSystem</plugin>
@@ -41,7 +40,7 @@
           <!-- Isaac Sim-->
           <xacro:if value="${ros2_control_hardware_type == 'isaac' and gazebo == 0}">
             <plugin>topic_based_ros2_control/TopicBasedSystem</plugin>
-            <param name="joint_commands_topic">/isaac/command/${arm_prefix_modified}robot</param>
+            <param name="joint_commands_topic">/isaac/command/${arm_prefix}robot</param>
             <param name="joint_states_topic">/isaac/joint_states</param>
           </xacro:if>
 
@@ -49,13 +48,13 @@
           <xacro:if value="${ros2_control_hardware_type == 'real' and gazebo == 0}">
             <plugin>franka_hardware/FrankaHardwareInterface</plugin>
             <param name="robot_ip">${robot_ip}</param>
-            <param name="arm_prefix">${arm_prefix_modified}</param>
+            <param name="arm_prefix">${arm_prefix}</param>
           </xacro:if>
         </hardware>
 
         <!-- Force/torque sensor: estimated external wrench in stiffness frame (K_F_ext_hat_K) -->
         <xacro:if value="${ros2_control_hardware_type == 'real'}">
-          <sensor name="${arm_prefix_modified}tcp">
+          <sensor name="${arm_prefix}${robot_type}_tcp">
             <state_interface name="force.x"/>
             <state_interface name="force.y"/>
             <state_interface name="force.z"/>
@@ -91,20 +90,20 @@
       </xacro:macro>
 
 
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint1" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint2" initial_position="${-pi/4}"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint3" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint4" initial_position="${-3*pi/4}"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint5" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint6" initial_position="${pi/2}"/>
-      <xacro:configure_joint joint_name="${arm_prefix_modified}joint7" initial_position="${pi/4}"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint1" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint2" initial_position="${-pi/4}"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint3" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint4" initial_position="${-3*pi/4}"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint5" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint6" initial_position="${pi/2}"/>
+      <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_joint7" initial_position="${pi/4}"/>
       <xacro:if value="${ros2_control_hardware_type == 'mock' and hand}">
-        <xacro:configure_joint joint_name="${arm_prefix_modified}finger_joint1" initial_position="0.0" />
+        <xacro:configure_joint joint_name="${arm_prefix}${robot_type}_finger_joint1" initial_position="0.0" />
       </xacro:if>
 
 
       <xacro:macro name="general_purpose_io" params="prefix command_interface index">
-        <gpio name="${arm_prefix_modified}${prefix}">
+        <gpio name="${arm_prefix}${prefix}">
           <command_interface name="${command_interface}"/>
           <param name="index">${index}</param>
         </gpio>
@@ -138,13 +137,13 @@
 
     <!-- Separate hardware component for Franka's tool FT sensor values published by Isaac Sim -->
     <xacro:if value="${ros2_control_hardware_type == 'isaac'}">
-      <ros2_control name="${arm_prefix_modified}FrankaFtSensorInterface" type="sensor">
+      <ros2_control name="${arm_prefix}FrankaFtSensorInterface" type="sensor">
         <hardware>
           <plugin>topic_based_ft_ros2_control/TopicBasedFtSensor</plugin>
-          <param name="wrench_topic">/isaac/ft_sensor/${arm_prefix_modified}wrench</param>
+          <param name="wrench_topic">/isaac/ft_sensor/${arm_prefix}wrench</param>
         </hardware>
 
-        <sensor name="${arm_prefix_modified}tool_ft_sensor">
+        <sensor name="${arm_prefix}tool_ft_sensor">
           <state_interface name="force.x"/>
           <state_interface name="force.y"/>
           <state_interface name="force.z"/>
